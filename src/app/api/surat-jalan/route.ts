@@ -9,9 +9,10 @@ export async function GET(req: NextRequest) {
 
   const { searchParams } = new URL(req.url);
   const status = searchParams.get('status') || undefined;
-  const driverId = (session.user as any).role === 'driver' ? session.user.id : (searchParams.get('driverId') || undefined);
+  const user = session.user!;
+  const driverId = (user as any).role === 'driver' ? user.id : (searchParams.get('driverId') || undefined);
 
-  const data = getSuratJalanList({ status, driverId });
+  const data = await getSuratJalanList({ status, driverId });
   return NextResponse.json(data);
 }
 
@@ -27,12 +28,12 @@ export async function POST(req: NextRequest) {
   }
 
   const id = randomUUID();
-  createSuratJalan({
+  await createSuratJalan({
     id,
     nomor_sj,
     tujuan,
     keterangan,
-    created_by: session.user.id!,
+    created_by: session.user!.id!,
     items: items.map((item: any) => ({ ...item, id: randomUUID() })),
   });
 

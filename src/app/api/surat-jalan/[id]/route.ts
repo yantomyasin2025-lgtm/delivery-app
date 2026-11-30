@@ -6,7 +6,7 @@ export async function GET(_: NextRequest, { params }: { params: Promise<{ id: st
   const session = await auth();
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const { id } = await params;
-  const data = getSuratJalanById(id);
+  const data = await getSuratJalanById(id);
   if (!data) return NextResponse.json({ error: 'Not found' }, { status: 404 });
   return NextResponse.json(data);
 }
@@ -19,12 +19,12 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const body = await req.json();
 
   if (body.action === 'assign_driver' && body.driver_id) {
-    assignDriver(id, body.driver_id);
+    await assignDriver(id, body.driver_id);
     return NextResponse.json({ success: true });
   }
 
   if (body.action === 'mark_delivered') {
-    markDelivered(id);
+    await markDelivered(id);
     return NextResponse.json({ success: true });
   }
 

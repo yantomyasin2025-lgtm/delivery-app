@@ -2,6 +2,9 @@ import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import './globals.css';
 import { SessionProvider } from 'next-auth/react';
+import { initDb } from '@/lib/db';
+
+initDb().catch(console.error);
 
 const inter = Inter({ subsets: ['latin'] });
 

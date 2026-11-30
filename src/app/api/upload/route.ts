@@ -1,9 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { addDeliveryDoc } from '@/lib/db';
+import { put } from '@vercel/blob';
 import { randomUUID } from 'crypto';
-import path from 'path';
-import fs from 'fs';
 
 export async function POST(req: NextRequest) {
   const session = await auth();
@@ -16,24 +15,19 @@ export async function POST(req: NextRequest) {
 
   if (!file || !sjId) return NextResponse.json({ error: 'Data tidak lengkap' }, { status: 400 });
 
-  const uploadDir = path.join(process.cwd(), 'public', 'uploads');
-  if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
-
   const ext = file.name.split('.').pop();
-  const fileName = `${randomUUID()}.${ext}`;
-  const filePath = path.join(uploadDir, fileName);
+  const fileName = `delivery-docs/${randomUUID()}.${ext}`;
 
-  const buffer = Buffer.from(await file.arrayBuffer());
-  fs.writeFileSync(filePath, buffer);
+  const blob = await put(fileName, file, { access: 'public' });
 
-  addDeliveryDoc({
+  await addDeliveryDoc({
     id: randomUUID(),
     surat_jalan_id: sjId,
-    uploaded_by: session.user.id!,
-    file_url: `/uploads/${fileName}`,
+    uploaded_by: session.user!.id!,
+    file_url: blob.url,
     file_name: file.name,
     notes: notes || undefined,
   });
 
-  return NextResponse.json({ success: true, file_url: `/uploads/${fileName}` });
+  return NextResponse.json({ success: true, file_url: blob.url });
 }

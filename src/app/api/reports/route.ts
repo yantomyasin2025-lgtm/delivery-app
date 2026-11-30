@@ -11,6 +11,6 @@ export async function GET(req: NextRequest) {
   const period = (searchParams.get('period') || 'day') as 'day' | 'week' | 'month';
   const date = searchParams.get('date') || undefined;
 
-  const data = getReportData(period, date);
+  const data = await getReportData(period, date);
   return NextResponse.json(data);
 }

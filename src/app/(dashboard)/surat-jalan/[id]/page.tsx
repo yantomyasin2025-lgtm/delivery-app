@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 
@@ -27,7 +27,7 @@ function StatusBadge({ status }: { status: string }) {
   return <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${s.className}`}>{s.label}</span>;
 }
 
-export default function SJDetailPage() {
+function SJDetailContent() {
   const params = useParams();
   const router = useRouter();
   const { data: session } = useSession();
@@ -224,5 +224,13 @@ export default function SJDetailPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function SJDetailPage() {
+  return (
+    <Suspense fallback={<div className="flex items-center justify-center h-64 text-slate-500">Memuat data...</div>}>
+      <SJDetailContent />
+    </Suspense>
   );
 }

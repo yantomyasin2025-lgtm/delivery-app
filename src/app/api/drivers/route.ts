@@ -7,7 +7,7 @@ import bcrypt from 'bcryptjs';
 export async function GET() {
   const session = await auth();
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  return NextResponse.json(getDrivers());
+  return NextResponse.json(await getDrivers());
 }
 
 export async function POST(req: NextRequest) {
@@ -20,6 +20,6 @@ export async function POST(req: NextRequest) {
   if (!username || !name || !password) return NextResponse.json({ error: 'Data tidak lengkap' }, { status: 400 });
 
   const hashedPw = await bcrypt.hash(password, 10);
-  createUser(randomUUID(), username, hashedPw, name, 'driver');
+  await createUser(randomUUID(), username, hashedPw, name, 'driver');
   return NextResponse.json({ success: true }, { status: 201 });
 }
